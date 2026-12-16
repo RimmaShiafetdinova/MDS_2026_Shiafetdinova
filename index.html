@@ -1,0 +1,37 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смена места · Бюджет переезда</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ea;color:#162d28;font:16px Arial,sans-serif}main{max-width:1180px;margin:auto;padding:26px 4%}header,nav,.row,label,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #bdc5b6;padding-bottom:18px}strong{font-size:21px;letter-spacing:-.8px}strong i{display:inline-block;background:#ff633e;border-radius:100%;padding:3px 7px;margin-right:8px;color:#152f29;font-style:normal}small,footer{font-size:13px;color:#52635d}h1{font:normal clamp(40px,5vw,73px)/1 Georgia;margin:35px 0 12px;letter-spacing:-.05em}p{line-height:1.45;margin:10px 0 23px}nav{justify-content:flex-start;flex-wrap:wrap;margin-bottom:22px}button{font:inherit;border:1px solid #aeb8ac;border-radius:30px;background:transparent;color:inherit;padding:10px 20px;cursor:pointer}button[aria-pressed=true],button:hover{background:#173932;color:white}section{display:grid;grid-template-columns:42% 1fr;gap:30px}form,article{padding:30px;border-radius:22px}form{background:white}h2{font-size:22px;letter-spacing:-.7px;margin:0}label{margin-top:19px;font-size:15px}input{width:125px;font:600 17px Arial;color:inherit;text-align:right;border:1px solid #d5dad1;border-radius:9px;padding:10px;background:#fafbf7}input:invalid{border-color:#d24424}article{background:#143c33;color:white;position:relative;overflow:hidden}article small{color:#d2e3d7}output{color:#daff8e;font-size:clamp(36px,4vw,62px);letter-spacing:-2px;display:block;margin:10px 0 4px}svg{width:100%;height:auto;display:block;margin-top:8px}article .row{border-top:1px solid #53766e;padding:14px 0 0;margin-top:14px}article b{white-space:nowrap}footer{margin:22px 0;flex-wrap:wrap}a{color:inherit}#reset{font-size:14px;text-decoration:underline;border:0;padding:6px}#note{min-height:20px} @media(max-width:790px){section{grid-template-columns:1fr;gap:16px}main{padding:18px}form,article{padding:20px}header small{max-width:115px;text-align:right}button{padding:8px 13px}label{margin-top:12px}input{width:112px}article .row{font-size:14px}}
+</style>
+<main><header><strong><i>↗</i>Смена места</strong><small>Планировщик переезда &nbsp; / &nbsp; 01</small></header>
+<h1>Сколько нужно на переезд?</h1><p>Выберите город и замените примерные суммы своими. Расчёт обновится сразу.</p><nav aria-label="Сценарий"></nav>
+<section><form onsubmit="return false"><div class="row"><h2>Ваш бюджет, ₽</h2><button type="button" id="reset">Сбросить</button></div><div id="fields"></div></form>
+<article aria-live="polite"><small id="city"></small><output id="total"></output><div id="note"></div>
+<svg viewBox="0 0 520 156" aria-hidden="true">
+<circle cx="406" cy="65" r="52" fill="#ff8157"/><path fill="#376356" d="M0 124Q120 28 265 98T520 80V156H0"/>
+<path fill="#88b3a2" d="M0 155V96H44V58L75 33L106 58V120H124V84H178V156M305 156V85H328V35H354V112H372V95H412V155"/>
+<path fill="#e9ecd2" d="M155 156V107H205V56L240 30L275 56V156M389 156V121H435V65H484V108H520V156"/>
+<path fill="none" stroke="#173c33" stroke-width="10" stroke-dasharray="9 10" d="M58 67h40M58 87h40M58 107h40M221 69h41M221 89h41M221 109h41M447 80h30M447 100h30M447 120h30"/>
+<path d="M0 147Q160 117 278 144T520 131V156H0" fill="#daff8e"/></svg>
+<div class="row">На старте с первым месяцем <b id="start"></b></div>
+<div class="row">Остаток в месяц <b id="free"></b></div>
+<div class="row">Сбережения через 6 месяцев <b id="six"></b></div></article></section>
+<footer>Все суммы в примерах условные. Данные остаются в этой вкладке.<a href="README.md">Техкарта проекта ↗</a></footer></main>
+<script>
+const presets={'Казань':[85000,32000,26000,32000,13000,100000],'Москва':[120000,67000,39000,67000,17000,100000],'Уфа':[74000,23000,24000,23000,9000,100000]};
+const el=id=>document.getElementById(id),rub=x=>x.toLocaleString('ru-RU')+' ₽';
+let chosen;
+const inputs=['Доход после налогов','Аренда за месяц','Другие траты в месяц','Залог за жильё','Билеты и перевозка','Накопления'].map(name=>{
+let label=document.createElement('label'),i=document.createElement('input');label.append(name,i);el('fields').append(label);Object.assign(i,{type:'number',min:0,max:99999999,required:true,oninput:calculate});return i});
+function calculate(){
+const valid=inputs.every(i=>i.validity.valid);
+const [salary,rent,cost,deposit,move,savings]=inputs.map(i=>i.valueAsNumber),base=deposit+move+rent+cost,balance=salary-rent-cost,left=savings-base;
+el('city').textContent=chosen+'   /   После оплаты первого месяца';
+el('total').textContent=valid?rub(Math.abs(left)):'—';
+el('total').style.color=left<0?'#ff9876':'#daff8e';
+el('note').textContent=!valid?'Введите целые суммы от 0 до 99 999 999 ₽':left<0?'не хватает до первой зарплаты':left===0?'хватит ровно на старт':'останется до первой зарплаты';
+for(let [key,val] of Object.entries({start:base,free:balance,six:savings-deposit-move+6*balance}))el(key).textContent=valid?rub(val):'—'}
+function choose(c){chosen=c;inputs.forEach((i,j)=>i.value=presets[c][j]);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===c));calculate()}
+for(const c in presets){let b=document.createElement('button');b.textContent=c;b.onclick=()=>choose(c);document.querySelector('nav').append(b)}
+el('reset').onclick=()=>choose(chosen);choose('Казань')
+</script></html>
